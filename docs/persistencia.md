@@ -10,7 +10,7 @@ O [Compose](../compose.yaml) inclui PostgreSQL, backend e frontend. A aplicaçã
 
 ## Execução local
 
-1. Na raiz, crie `.env` a partir de [.env.example](../.env.example), **somente se ainda não existir**. Preencha `DB_PASSWORD` com uma senha exclusiva local. Preserve arquivos e credenciais existentes.
+1. Na raiz, crie `.env` a partir de [.env.example](../.env.example), **somente se ainda não existir**. Preencha `MONITORAMENTO_DB_PASSWORD` com uma senha exclusiva local. Preserve arquivos e credenciais existentes.
 2. Se a porta 5432 estiver ocupada, escolha outra em `DB_PORT` (por exemplo, 5433); não é necessário parar outro banco.
 3. Exporte as variáveis de `.env` antes de iniciar o Compose e o backend. Variáveis já exportadas no terminal têm precedência sobre o arquivo lido pelo Compose; esta ordem mantém os dois processos com a mesma configuração.
 
@@ -45,7 +45,7 @@ O arquivo deve conter somente atribuições das variáveis previstas. `.env` nã
 |---|---|
 | DB_NAME | Nome do banco local; padrão `monitoramento` |
 | DB_USER | Usuário PostgreSQL; necessário para Compose e backend |
-| DB_PASSWORD | Senha PostgreSQL; necessária, sem valor público padrão |
+| MONITORAMENTO_DB_PASSWORD | Senha PostgreSQL deste projeto. A configuração aceita `DB_PASSWORD` como alternativa para ambientes existentes. |
 | DB_PORT | Porta publicada localmente; padrão 5432 |
 | DB_URL | Opcional: URL JDBC completa, substitui a URL formada por host/porta/nome no backend |
 | SERVER_PORT / SERVER_ADDRESS | Bind do backend; padrão 8080 / 127.0.0.1 |

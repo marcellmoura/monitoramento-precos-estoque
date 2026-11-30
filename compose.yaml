@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-monitoramento}
       POSTGRES_USER: ${DB_USER:?Defina DB_USER no arquivo .env}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}
+      POSTGRES_PASSWORD: ${MONITORAMENTO_DB_PASSWORD:-${DB_PASSWORD:?Defina MONITORAMENTO_DB_PASSWORD no arquivo .env}}
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
@@ -24,7 +24,7 @@ services:
       SERVER_ADDRESS: 0.0.0.0
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-monitoramento}
       DB_USER: ${DB_USER:?Defina DB_USER no arquivo .env}
-      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}
+      DB_PASSWORD: ${MONITORAMENTO_DB_PASSWORD:-${DB_PASSWORD:?Defina MONITORAMENTO_DB_PASSWORD no arquivo .env}}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       IMPORTACAO_PASTA: /app/storage/importacoes
       IMPORTACAO_LIMITE_BYTES: ${IMPORTACAO_LIMITE_BYTES:-10485760}

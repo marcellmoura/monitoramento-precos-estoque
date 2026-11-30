@@ -63,17 +63,22 @@ function preencherCadastro() {
 
 describe('Administração de usuários', () => {
   it('oferece navegação administrativa somente para Administrador', async () => {
-    abrir('/'); expect(await screen.findByRole('link', { name: 'Administrar usuários' })).toBeVisible();
+    abrir('/');
+    const menu = await screen.findByRole('navigation', { name: 'Navegação principal' });
+    const atalhos = screen.getByRole('navigation', { name: 'Acesso rápido' });
+    expect(within(menu).getByRole('link', { name: 'Administrar usuários' })).toHaveAttribute('href', '/usuarios');
+    fireEvent.click(within(atalhos).getByRole('link', { name: 'Administrar usuários' }));
+    expect(await screen.findByRole('heading', { name: 'Usuários' })).toBeVisible();
   });
   it('lista contas e navega entre páginas', async () => {
     tamanhoPagina = 1; const router = abrir();
     await screen.findByRole('heading', { name: 'Usuários' });
-    expect(screen.getByRole('table')).toHaveAccessibleName('Contas e níveis de acesso');
-    expect(screen.getByText('Marina Administradora')).toBeVisible();
+    const tabela = within(screen.getByRole('table', { name: 'Contas e níveis de acesso' }));
+    expect(tabela.getByText('Marina Administradora')).toBeVisible();
     fireEvent.click(screen.getByRole('link', { name: 'Próxima página' }));
     await screen.findByText('João Compras'); expect(router.state.location.search).toBe('?pagina=1');
     fireEvent.click(screen.getByRole('link', { name: 'Página anterior' }));
-    await screen.findByText('Marina Administradora');
+    await tabela.findByText('Marina Administradora');
   });
   it('informa página vazia e permite voltar', async () => {
     abrir('/usuarios?pagina=9'); expect(await screen.findByText('Nenhum usuário nesta página.')).toBeVisible();
