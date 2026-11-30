@@ -2,10 +2,17 @@ import { Navigate, Outlet, useLoaderData, useLocation, useMatches } from 'react-
 import type { Identidade } from '../features/acesso/api';
 import styles from './App.module.css';
 
+const rotasComLayoutProprio = new Set([
+  'lista-importacoes', 'enviar-pdf', 'detalhe-importacao', 'historico-precos',
+  'lista-produtos', 'detalhe-produto', 'novo-produto', 'editar-produto',
+  'lista-fornecedores', 'novo-fornecedor', 'detalhe-fornecedor',
+  'lista-usuarios', 'novo-usuario', 'administrar-usuario',
+]);
+
 export function App() {
   const usuario = useLoaderData<Identidade | null>();
   const { pathname } = useLocation();
-  const rota = useMatches().at(-1)?.id;
+  const rota = useMatches().at(-1)?.id ?? '';
   if (!usuario && pathname !== '/login') return <Navigate to="/login" replace />;
   if (usuario?.trocaSenhaObrigatoria && pathname !== '/alterar-senha') {
     return <Navigate to="/alterar-senha" replace />;
@@ -13,9 +20,7 @@ export function App() {
   if (usuario && !usuario.trocaSenhaObrigatoria && ['/login', '/alterar-senha'].includes(pathname)) {
     return <Navigate to="/" replace />;
   }
-  if (pathname === '/' || pathname === '/login' || rota === 'lista-importacoes' ||
-      rota === 'enviar-pdf' || rota === 'detalhe-importacao' || rota === 'historico-precos' ||
-      rota === 'lista-produtos' || rota === 'detalhe-produto' || rota === 'novo-produto' || rota === 'editar-produto') {
+  if (pathname === '/' || pathname === '/login' || pathname === '/alterar-senha' || rotasComLayoutProprio.has(rota)) {
     return <Outlet context={usuario} />;
   }
   return <main className={styles.container}>

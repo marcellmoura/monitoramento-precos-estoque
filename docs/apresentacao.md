@@ -28,7 +28,7 @@ A interface usa fundo claro, navegação em verde escuro e rótulos textuais par
 | Estados | Rótulos textuais para aumento, redução, preço novo e pendência. Usar cor como apoio e verificar contraste e foco pelo teclado. |
 | Leitura em telas menores | Manter identificação, preço e ação visíveis na sequência de leitura. Conferir a tela em janela estreita e no tamanho usado na apresentação. |
 
-A revisão visual de Fornecedores, da administração de Usuários e da troca de senha temporária fica para depois da apresentação.
+As listas, os cadastros e os detalhes de Fornecedores e Usuários usam a mesma navegação e os mesmos padrões de formulário. A troca de senha temporária segue o layout do login, com controles de visibilidade por campo.
 
 ## Pendências de entrega
 

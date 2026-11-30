@@ -1,104 +1,194 @@
 import { useEffect, useId, useRef } from 'react';
 import { Link, useFetcher, useLoaderData, useOutletContext, useSearchParams } from 'react-router';
+import { BannerInterno, PaginaInterna } from '../../app/PaginaInterna';
+import { IconeInterface } from '../../shared/IconeInterface';
+import { CabecalhoCadastro, PaginacaoCadastro, VoltarCadastro } from '../../shared/PainelCadastro';
+import styles from '../../shared/PainelCadastro.module.css';
 import type { Identidade } from '../acesso/api';
-import { perfis } from './api';
-import type { Falha, PaginaUsuarios, Usuario } from './api';
-import styles from '../../shared/gestao.module.css';
+import { perfis, type Falha, type PaginaUsuarios, type Usuario } from './api';
 
 type Resultado = { erro?: string; sucesso?: string };
+
 function Mensagem({ resultado }: { resultado?: Resultado }) {
   if (resultado?.erro) return <p role="alert" className={styles.erro}>{resultado.erro}</p>;
-  return resultado?.sucesso ? <p role="status">{resultado.sucesso}</p> : null;
+  return resultado?.sucesso ? <p role="status" className={styles.sucesso}>{resultado.sucesso}</p> : null;
 }
+
 function Perfil({ valor = 'CONSULTA' }: { valor?: Usuario['perfil'] }) {
   const id = useId();
-  return <div className={styles.campo}><label htmlFor={id}>Perfil</label><select id={id} name="perfil" defaultValue={valor} required>
-    {Object.entries(perfis).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-  </select></div>;
+  return <div className={styles.campo}>
+    <label htmlFor={id}>Perfil</label>
+    <select id={id} name="perfil" defaultValue={valor} required>
+      {Object.entries(perfis).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+    </select>
+  </div>;
 }
+
 function SenhaTemporaria() {
   return <>
-    <label>Senha temporária<input name="senhaTemporaria" type="password" minLength={12} autoComplete="new-password" required /></label>
-    <label>Confirme a senha temporária<input name="confirmacao" type="password" minLength={12} autoComplete="new-password" required /></label>
+    <label className={styles.campo}>Senha temporária
+      <input name="senhaTemporaria" type="password" minLength={12} autoComplete="new-password" required />
+    </label>
+    <label className={styles.campo}>Confirme a senha temporária
+      <input name="confirmacao" type="password" minLength={12} autoComplete="new-password" required />
+    </label>
   </>;
 }
-function Negado() {
-  return <section><h2>Acesso restrito</h2><p role="alert">Acesso exclusivo do Administrador.</p><Link to="/">Voltar ao início</Link></section>;
+
+function Negado({ identidade }: { identidade: Identidade }) {
+  return <PaginaInterna titulo="Usuários" usuario={identidade}>
+    <VoltarCadastro destino="/">Voltar ao início</VoltarCadastro>
+    <section className={styles.painel} aria-labelledby="titulo-restrito">
+      <CabecalhoCadastro id="titulo-restrito" titulo="Acesso restrito" icone="escudo" />
+      <Mensagem resultado={{ erro: 'Acesso exclusivo do Administrador.' }} />
+    </section>
+  </PaginaInterna>;
+}
+
+function EstadoConta({ ativo }: { ativo: boolean }) {
+  return <span className={ativo ? styles.estado : `${styles.estado} ${styles.inativo}`}>
+    <IconeInterface nome={ativo ? 'confirmado' : 'bloqueado'} />{ativo ? 'Ativo' : 'Inativo'}
+  </span>;
 }
 
 export function Usuarios() {
   const identidade = useOutletContext<Identidade>();
-  const data = useLoaderData<PaginaUsuarios | Falha>();
-  if (identidade.perfil !== 'ADMINISTRADOR') return <Negado />;
-  if ('erro' in data) return <section><h2>Usuários</h2><Mensagem resultado={data} /><Link to="/">Voltar ao início</Link></section>;
-  return <section className={styles.painel}>
-    <div className={styles.cabecalho}><h2>Usuários</h2><Link to="/usuarios/novo">Cadastrar usuário</Link></div>
-    <p>{data.total} usuário(s) cadastrado(s).</p>
-    <p className={styles.ajudaTabela}>Deslize a tabela para ver todas as colunas.</p>
-    <div className={styles.tabela} role="region" aria-label="Contas cadastradas" tabIndex={0}><table><caption>Contas e níveis de acesso</caption>
-      <thead><tr><th scope="col">Nome / e-mail</th><th scope="col">Perfil</th><th scope="col">Estado</th><th scope="col">Ação</th></tr></thead>
-      <tbody>{data.itens.map(usuario => <tr key={usuario.id}>
-        <td>{usuario.nome}<small>{usuario.email}</small></td><td>{perfis[usuario.perfil]}</td>
-        <td>{usuario.ativo ? 'Ativo' : 'Inativo'}{usuario.trocaSenhaObrigatoria && <small>Troca de senha pendente</small>}</td>
-        <td><Link to={`/usuarios/${usuario.id}`} aria-label={`Administrar ${usuario.nome}`}>Administrar</Link></td>
+  const dados = useLoaderData<PaginaUsuarios | Falha>();
+  if (identidade.perfil !== 'ADMINISTRADOR') return <Negado identidade={identidade} />;
+
+  return <PaginaInterna titulo="Usuários" usuario={identidade}>
+    <BannerInterno compacto titulo={<>Administração de <span>usuários</span></>}>
+      Gerencie contas, perfis de acesso e senhas temporárias.
+    </BannerInterno>
+    <section className={styles.painel} aria-labelledby="titulo-lista-usuarios">
+      <CabecalhoCadastro id="titulo-lista-usuarios" titulo="Contas cadastradas" icone="pessoa"
+        descricao={'erro' in dados ? undefined : dados.total === 1 ? '1 usuário cadastrado.' : `${dados.total} usuários cadastrados.`}
+        acao={<Link to="/usuarios/novo" className={styles.enviar}><IconeInterface nome="adicionar" />Cadastrar usuário</Link>} />
+      {'erro' in dados ? <Mensagem resultado={dados} /> : <>
+        {dados.itens.length > 0 ? <TabelaUsuarios itens={dados.itens} /> :
+          <p className={styles.vazio}>{dados.total === 0 ? 'Nenhum usuário cadastrado.' : 'Nenhum usuário nesta página.'}</p>}
+        {(dados.paginas > 0 || dados.pagina > 0) && <PaginacaoCadastro rotulo="Paginação de usuários" pagina={dados.pagina} paginas={dados.paginas} />}
+      </>}
+    </section>
+  </PaginaInterna>;
+}
+
+function TabelaUsuarios({ itens }: { itens: Usuario[] }) {
+  return <div className={styles.moldura}>
+    <table className={styles.tabela} role="table" aria-label="Contas e níveis de acesso">
+      <thead role="rowgroup"><tr role="row">
+        <th scope="col" role="columnheader">Nome / e-mail</th>
+        <th scope="col" role="columnheader">Perfil</th>
+        <th scope="col" role="columnheader">Estado</th>
+        <th scope="col" role="columnheader">Ação</th>
+      </tr></thead>
+      <tbody role="rowgroup">{itens.map(usuario => <tr key={usuario.id} role="row">
+        <th scope="row" role="rowheader">{usuario.nome}<small>{usuario.email}</small></th>
+        <td role="cell"><span className={styles.rotuloMovel} aria-hidden="true">Perfil</span>{perfis[usuario.perfil]}</td>
+        <td role="cell"><span className={styles.rotuloMovel} aria-hidden="true">Estado</span><EstadoConta ativo={usuario.ativo} />
+          {usuario.trocaSenhaObrigatoria && <small>Troca de senha pendente</small>}
+        </td>
+        <td role="cell"><Link to={`/usuarios/${usuario.id}`} className={styles.acaoLinha} aria-label={`Administrar ${usuario.nome}`}>
+          Administrar<IconeInterface nome="seta" />
+        </Link></td>
       </tr>)}</tbody>
-    </table></div>
-    {data.itens.length === 0 && <p>Nenhum usuário nesta página.</p>}
-    <nav aria-label="Paginação de usuários" className={styles.paginacao}>
-      {data.pagina > 0 && <Link to={`?pagina=${data.pagina - 1}`}>Página anterior</Link>}
-      <span>Página {data.pagina + 1} de {Math.max(data.paginas, 1)}</span>
-      {data.pagina + 1 < data.paginas && <Link to={`?pagina=${data.pagina + 1}`}>Próxima página</Link>}
-    </nav>
-    <Link to="/">Voltar ao início</Link>
-  </section>;
+    </table>
+  </div>;
 }
 
 export function NovoUsuario() {
   const identidade = useOutletContext<Identidade>();
   const fetcher = useFetcher<Resultado>();
-  if (identidade.perfil !== 'ADMINISTRADOR') return <Negado />;
-  return <section className={styles.painel}><h2>Cadastrar usuário</h2>
-    <p>A senha temporária deve ter no mínimo 12 caracteres. O usuário deverá trocá-la no primeiro acesso.</p>
-    <fetcher.Form method="post" className={styles.formulario}>
-      <label>Nome<input name="nome" maxLength={120} autoComplete="off" required /></label>
-      <label>E-mail<input name="email" type="email" maxLength={254} autoComplete="off" required /></label>
-      <Perfil /><SenhaTemporaria /><Mensagem resultado={fetcher.data} />
-      <button type="submit" disabled={fetcher.state !== 'idle'}>Cadastrar usuário</button>
-    </fetcher.Form><Link to="/usuarios">Voltar aos usuários</Link>
-  </section>;
+  const salvando = fetcher.state !== 'idle';
+  if (identidade.perfil !== 'ADMINISTRADOR') return <Negado identidade={identidade} />;
+
+  return <PaginaInterna titulo="Usuários" usuario={identidade}>
+    <VoltarCadastro destino="/usuarios">Voltar aos usuários</VoltarCadastro>
+    <section className={styles.painel} aria-labelledby="titulo-novo-usuario">
+      <CabecalhoCadastro id="titulo-novo-usuario" titulo="Cadastrar usuário" icone="adicionar" />
+      <fetcher.Form method="post" className={styles.formulario}>
+        <div className={styles.campos}>
+          <label className={styles.campo}>Nome<input name="nome" maxLength={120} autoComplete="off" required /></label>
+          <label className={styles.campo}>E-mail<input name="email" type="email" maxLength={254} autoComplete="off" required /></label>
+          <Perfil />
+        </div>
+        <div className={styles.formulario} role="group" aria-labelledby="titulo-senha-cadastro">
+          <h3 className={styles.subtitulo} id="titulo-senha-cadastro"><IconeInterface nome="cadeado" />Primeiro acesso</h3>
+          <p className={styles.ajuda}>Use pelo menos 12 caracteres. O usuário deverá trocar a senha no primeiro acesso.</p>
+          <div className={styles.campos}><SenhaTemporaria /></div>
+        </div>
+        <Mensagem resultado={fetcher.data} />
+        <div className={`${styles.acoes} ${styles.rodape}`}>
+          <button type="submit" disabled={salvando} className={styles.enviar}><IconeInterface nome="confirmado" />
+            {salvando ? 'Cadastrando…' : 'Cadastrar usuário'}
+          </button>
+        </div>
+      </fetcher.Form>
+    </section>
+  </PaginaInterna>;
 }
 
 export function AdministrarUsuario() {
   const identidade = useOutletContext<Identidade>();
-  const data = useLoaderData<Usuario | Falha>();
+  const dados = useLoaderData<Usuario | Falha>();
   const [params] = useSearchParams();
-  if (identidade.perfil !== 'ADMINISTRADOR') return <Negado />;
-  if ('erro' in data) return <section><h2>Administrar usuário</h2><Mensagem resultado={data} /><Link to="/usuarios">Voltar aos usuários</Link></section>;
-  return <section className={styles.painel}><h2>Administrar {data.nome}</h2><p>{data.email}</p>
-    {params.get('criado') === '1' && <p role="status">Usuário cadastrado com senha temporária.</p>}
-    <FormAcesso key={data.id} usuario={data} />
-    <FormSenha />
-    <Link to="/usuarios">Voltar aos usuários</Link>
-  </section>;
+  if (identidade.perfil !== 'ADMINISTRADOR') return <Negado identidade={identidade} />;
+
+  return <PaginaInterna titulo="Usuários" usuario={identidade}>
+    <VoltarCadastro destino="/usuarios">Voltar aos usuários</VoltarCadastro>
+    <section className={styles.painel} aria-labelledby="titulo-conta">
+      {'erro' in dados ? <>
+        <CabecalhoCadastro id="titulo-conta" titulo="Administrar usuário" icone="pessoa" />
+        <Mensagem resultado={dados} />
+      </> : <>
+        <CabecalhoCadastro id="titulo-conta" titulo={`Administrar ${dados.nome}`} icone="pessoa" descricao={dados.email}
+          acao={<EstadoConta ativo={dados.ativo} />} />
+        {params.get('criado') === '1' && <p role="status" className={styles.sucesso}>Usuário cadastrado com senha temporária.</p>}
+        {dados.trocaSenhaObrigatoria && <p className={styles.ajuda}>Troca de senha pendente no próximo acesso.</p>}
+      </>}
+    </section>
+    {'erro' in dados || <div className={styles.colunas} key={dados.id}>
+      <FormAcesso usuario={dados} />
+      <FormSenha />
+    </div>}
+  </PaginaInterna>;
 }
+
 function FormAcesso({ usuario }: { usuario: Usuario }) {
   const fetcher = useFetcher<Resultado>();
-  return <fetcher.Form method="post" className={styles.formulario} aria-labelledby="acesso-titulo">
-    <h3 id="acesso-titulo">Perfil e estado</h3><input type="hidden" name="operacao" value="acesso" />
-    <Perfil valor={usuario.perfil} />
-    <div className={styles.campo}><label htmlFor="estado-usuario">Estado</label><select id="estado-usuario" name="ativo" defaultValue={String(usuario.ativo)}><option value="true">Ativo</option><option value="false">Inativo</option></select></div>
-    <p>Alterar o acesso encerra as sessões desse usuário. É necessário manter um Administrador ativo.</p>
-    <Mensagem resultado={fetcher.data} /><button disabled={fetcher.state !== 'idle'} type="submit">Salvar acesso</button>
+  const salvando = fetcher.state !== 'idle';
+  return <fetcher.Form method="post" className={`${styles.painel} ${styles.formulario}`} aria-labelledby="acesso-titulo">
+    <h2 className={styles.subtitulo} id="acesso-titulo"><IconeInterface nome="escudo" />Perfil e estado</h2>
+    <input type="hidden" name="operacao" value="acesso" />
+    <p className={styles.ajuda}>Alterar o acesso encerra as sessões desse usuário. É necessário manter um Administrador ativo.</p>
+    <div className={styles.campos}>
+      <Perfil valor={usuario.perfil} />
+      <label className={styles.campo}>Estado
+        <select name="ativo" defaultValue={String(usuario.ativo)}>
+          <option value="true">Ativo</option><option value="false">Inativo</option>
+        </select>
+      </label>
+    </div>
+    <Mensagem resultado={fetcher.data} />
+    <div className={styles.acoes}>
+      <button disabled={salvando} type="submit" className={styles.enviar}>{salvando ? 'Salvando…' : 'Salvar acesso'}</button>
+    </div>
   </fetcher.Form>;
 }
+
 function FormSenha() {
   const fetcher = useFetcher<Resultado>();
   const form = useRef<HTMLFormElement>(null);
+  const salvando = fetcher.state !== 'idle';
   useEffect(() => { if (fetcher.data?.sucesso) form.current?.reset(); }, [fetcher.data]);
-  return <fetcher.Form method="post" ref={form} className={styles.formulario} aria-labelledby="senha-titulo">
-    <h3 id="senha-titulo">Redefinir senha</h3><input type="hidden" name="operacao" value="senha" />
-    <p>Defina uma senha temporária. Todas as sessões do usuário serão encerradas; redefinir a senha mantém o estado atual da conta.</p>
-    <SenhaTemporaria /><Mensagem resultado={fetcher.data} />
-    <button disabled={fetcher.state !== 'idle'} type="submit">Redefinir senha</button>
+  return <fetcher.Form method="post" ref={form} className={`${styles.painel} ${styles.formulario}`} aria-labelledby="senha-titulo">
+    <h2 className={styles.subtitulo} id="senha-titulo"><IconeInterface nome="cadeado" />Redefinir senha</h2>
+    <input type="hidden" name="operacao" value="senha" />
+    <p className={styles.ajuda}>Defina uma senha temporária com pelo menos 12 caracteres. Isso encerra as sessões do usuário e mantém o estado da conta.</p>
+    <div className={styles.campos}><SenhaTemporaria /></div>
+    <Mensagem resultado={fetcher.data} />
+    <div className={styles.acoes}>
+      <button disabled={salvando} type="submit" className={styles.enviar}>{salvando ? 'Redefinindo…' : 'Redefinir senha'}</button>
+    </div>
   </fetcher.Form>;
 }

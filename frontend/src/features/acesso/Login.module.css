@@ -239,6 +239,31 @@
 
 .formulario [role='alert'] { background: #fdf2f1; }
 
+.instrucao { margin: -1rem 0 1.125rem; color: #4b6053; line-height: 1.5; }
+.rotulo { display: block; margin-bottom: .35rem; font-size: .9rem; font-weight: 650; }
+
+.saida { display: grid; margin-top: .875rem; }
+.saida button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: fit-content;
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid #84998d;
+  border-radius: .625rem;
+  background: white;
+  color: var(--login-verde);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.saida button:hover:not(:disabled) { background: #edf6ef; }
+.saida button:disabled { opacity: .65; cursor: wait; }
+.saida button:focus-visible { outline: 3px solid #2d6995; outline-offset: 2px; }
+.saida [role='alert'] { margin-top: .5rem; }
+
 @media (max-width: 48rem) {
   .cartao {
     grid-template-columns: minmax(0, 1fr);
@@ -269,4 +294,5 @@
   .descricao { max-width: 36ch; margin-top: .5rem; font-size: .9375rem; }
   .recursos { display: none; }
   .acesso h1 { margin-bottom: 1.25rem; }
+  .instrucao { margin-top: -.5rem; }
 }

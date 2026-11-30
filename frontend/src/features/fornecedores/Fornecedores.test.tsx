@@ -40,7 +40,7 @@ function abrir(path: string) {
 describe('Fornecedores', () => {
   it('identifica o fornecedor por código e permite abrir o detalhe', async () => {
     abrir('/fornecedores');
-    fireEvent.click(await screen.findByRole('link', { name: 'FOR-000001 · Distribuidora Teste' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Consultar FOR-000001 · Distribuidora Teste' }));
     expect(await screen.findByRole('heading', { name: 'Distribuidora Teste' })).toBeVisible();
     expect(screen.getAllByText('Não informado')).toHaveLength(3);
   });
