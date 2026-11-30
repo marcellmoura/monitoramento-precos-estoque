@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+
+set -eo pipefail
+cd "$(dirname "$0")"
+
+if [[ ! -f .env ]]; then
+  echo 'Crie o arquivo .env a partir de .env.example e preencha as credenciais locais do banco.' >&2
+  exit 1
+fi
+
+java_local=".local/toolchains/jdk-$(<.java-version)+8/Contents/Home"
+node_local=".local/toolchains/node-v$(<.nvmrc)-darwin-arm64/bin"
+
+if [[ -z "${JAVA_HOME:-}" && -x "$java_local/bin/java" ]]; then
+  export JAVA_HOME="$PWD/$java_local"
+fi
+if [[ -x "$node_local/node" ]]; then
+  export PATH="$PWD/$node_local:$PATH"
+fi
+
+if [[ -z "${JAVA_HOME:-}" ]] && ! command -v java >/dev/null; then
+  echo "Configure o JDK indicado em .java-version e tente novamente." >&2
+  exit 1
+fi
+if ! command -v npm >/dev/null; then
+  echo "Instale o Node indicado em .nvmrc e tente novamente." >&2
+  exit 1
+fi
+
+if ! command -v curl >/dev/null; then
+  echo 'Instale o curl para verificar a inicialização da API.' >&2
+  exit 1
+fi
+
+if ! docker compose version >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
+  echo 'Abra o Docker Desktop ou inicie o Docker Engine e execute ./dev novamente.' >&2
+  exit 1
+fi
+
+export DEV_BACKEND_PORT="${DEV_BACKEND_PORT:-8081}"
+porta_frontend="${DEV_FRONTEND_PORT:-5173}"
+
+node --input-type=module - "$DEV_BACKEND_PORT" "$porta_frontend" <<'JS'
+import { createServer } from 'node:net';
+
+const portas = process.argv.slice(2).map(Number);
+if (portas.some(porta => !Number.isInteger(porta) || porta < 1 || porta > 65535) || portas[0] === portas[1]) {
+  console.error('Defina portas válidas e diferentes em DEV_BACKEND_PORT e DEV_FRONTEND_PORT.');
+  process.exit(1);
+}
+
+for (const [indice, porta] of portas.entries()) {
+  await new Promise(resolve => {
+    const servidor = createServer();
+    servidor.once('error', erro => {
+      const nome = indice === 0 ? 'DEV_BACKEND_PORT' : 'DEV_FRONTEND_PORT';
+      console.error(`A porta ${porta} está indisponível (${erro.code}). Encerre o processo atual ou escolha outra via ${nome}.`);
+      process.exit(1);
+    });
+    servidor.listen(porta, '127.0.0.1', () => servidor.close(resolve));
+  });
+}
+JS
+
+(
+  set -a
+  source .env
+  set +a
+  docker compose up -d --wait postgres
+)
+if [[ ! -x frontend/node_modules/.bin/vite ]]; then
+  (cd frontend && npm ci)
+fi
+
+# Cada serviço recebe um grupo próprio para encerrar também Maven, Java e Vite.
+set -m
+backend_pid=
+frontend_pid=
+encerrar() {
+  local pid
+  for pid in "$frontend_pid" "$backend_pid"; do
+    if [[ -n "$pid" ]]; then
+      kill -TERM -- "-$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+    fi
+  done
+}
+trap encerrar EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+
+(
+  set -a
+  source .env
+  set +a
+  export SERVER_PORT="$DEV_BACKEND_PORT"
+  cd backend
+  exec ./mvnw -B -ntp spring-boot:run
+) &
+backend_pid=$!
+
+echo "Aguardando o backend iniciar na porta $DEV_BACKEND_PORT…"
+while :; do
+  resposta_api="$(curl --noproxy '*' --silent --max-time 2 --output /dev/null --write-out '%{http_code}' \
+    "http://127.0.0.1:$DEV_BACKEND_PORT/api/auth/me" || true)"
+  if [[ "$resposta_api" == 401 ]]; then
+    break
+  fi
+  if ! kill -0 "$backend_pid" 2>/dev/null; then
+    wait "$backend_pid"
+    exit 1
+  fi
+  sleep 1
+done
+
+(cd frontend && exec npm run dev -- --port "$porta_frontend") &
+frontend_pid=$!
+
+printf 'Frontend em http://127.0.0.1:%s, backend na porta %s. Ctrl+C encerra os dois servidores.\n' "$porta_frontend" "$DEV_BACKEND_PORT"
+
+while kill -0 "$backend_pid" 2>/dev/null && kill -0 "$frontend_pid" 2>/dev/null; do
+  sleep 1
+done
+if ! kill -0 "$backend_pid" 2>/dev/null; then
+  wait "$backend_pid"
+else
+  wait "$frontend_pid"
+fi

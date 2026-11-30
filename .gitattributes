@@ -2,3 +2,4 @@
 *.pdf binary
 
 /backend/mvnw text eol=lf
+/dev text eol=lf

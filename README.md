@@ -34,7 +34,7 @@ A branch principal é `main`. Cada incremento utiliza uma branch por tarefa e um
 
 Use Docker com o plugin Compose e execute os comandos na raiz do projeto.
 
-1. Se ainda não existir, crie `.env` a partir de `.env.example` com `cp .env.example .env` no macOS/Linux ou `Copy-Item .env.example .env` no PowerShell. Preencha `DB_PASSWORD` com uma senha local exclusiva. Se uma porta estiver ocupada, ajuste `APP_PORT` (padrão `5173`) ou `DB_PORT` (padrão `5432`). O Compose lê esse arquivo automaticamente.
+1. Se ainda não existir, crie `.env` a partir de `.env.example` com `cp .env.example .env` no macOS/Linux ou `Copy-Item .env.example .env` no PowerShell. Preencha `MONITORAMENTO_DB_PASSWORD` com uma senha local exclusiva. Se uma porta estiver ocupada, ajuste `APP_PORT` (padrão `5173`) ou `DB_PORT` (padrão `5432`). O Compose lê esse arquivo automaticamente. Se o seu `.env` já usa `DB_PASSWORD`, renomeie a chave para `MONITORAMENTO_DB_PASSWORD` e mantenha o valor para continuar usando o mesmo banco.
 2. Em uma base nova, inicie o PostgreSQL e crie o primeiro administrador em um terminal interativo.
 
    ```sh
@@ -52,7 +52,7 @@ Use Docker com o plugin Compose e execute os comandos na raiz do projeto.
    docker compose ps
    ```
 
-4. Abra [http://127.0.0.1:5173](http://127.0.0.1:5173) ou use a porta definida em `APP_PORT`. Na tela **Entrar**, informe **E-mail** e **Senha** da conta criada. No primeiro acesso, preencha **Senha atual**, **Nova senha** e **Confirme a nova senha**. Clique em **Salvar nova senha** e entre novamente com a senha definitiva.
+4. Abra [http://127.0.0.1:5173](http://127.0.0.1:5173) ou use a porta definida em `APP_PORT`. Para consultar o endereço pelo terminal, rode `docker compose port frontend 80`. Na tela **Entrar**, informe **E-mail** e **Senha** da conta criada. No primeiro acesso, preencha **Senha atual**, **Nova senha** e **Confirme a nova senha**. Clique em **Salvar nova senha** e entre novamente com a senha definitiva.
 5. Na página inicial, abra **Consultar fornecedores** e clique em **Cadastrar fornecedor**. Em **Nome**, digite `Fornecedor de demonstração`. Deixe os campos opcionais em branco e clique em **Cadastrar fornecedor**. Anote o **Código** exibido. Abra [Enviar PDF](http://127.0.0.1:5173/importacoes/nova), usando a mesma porta escolhida no passo 4. Em **Fornecedor**, selecione a opção com o código anotado e o nome **Fornecedor de demonstração**. Em **Arquivo PDF**, selecione `fixtures/pdfs/sinteticos/tabela-v1.pdf`. Clique em **Enviar PDF**. A **Prévia dos itens** deve mostrar quatro linhas e o status **Aguardando conferência**.
 
 O navegador usa a mesma origem para a interface e a API. O Compose publica a interface e a porta do PostgreSQL somente em `127.0.0.1`. O backend é acessível pela rede interna dos containers. A configuração padrão é HTTP local.
@@ -129,7 +129,19 @@ Use **Ctrl+C** para sair do acompanhamento de logs. O comando `docker compose do
 
 ## Executar para desenvolvimento
 
-Use Temurin Java 25.0.5+8, Node 26.13.1 e o Maven Wrapper. Para executar somente o banco pelo Compose, rode `docker compose up -d --wait postgres`.
+Use Temurin Java 25.0.5+8, Node 26.13.1 e Docker Compose. No macOS ou Linux, com o Docker em execução e o [`.env` configurado](docs/persistencia.md#execução-local), execute na raiz do projeto:
+
+```sh
+./dev
+```
+
+O comando inicia o PostgreSQL, o backend com o Maven Wrapper e o frontend com recarga automática. Abra [http://127.0.0.1:5173](http://127.0.0.1:5173). **Ctrl+C** encerra o backend e o frontend. O PostgreSQL continua disponível no volume local.
+
+O comando usa a porta 8081 para o backend. Se precisar trocar alguma porta, defina `DEV_BACKEND_PORT` ou `DEV_FRONTEND_PORT` ao rodar `./dev`.
+
+### Executar em terminais separados
+
+Para executar somente o banco pelo Compose, rode `docker compose up -d --wait postgres`.
 
 Prepare o banco e exporte as variáveis conforme [persistência](docs/persistencia.md). Crie o primeiro administrador conforme [acesso](docs/acesso.md). Para iniciar o backend, em `backend/`:
 
