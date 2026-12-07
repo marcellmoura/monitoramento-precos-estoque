@@ -15,8 +15,8 @@ function formatarTelefone(valor: string) {
   return `(${digitos.slice(0, 2)}) ${digitos.slice(2, -4)}-${digitos.slice(-4)}`;
 }
 
-function Falha({ mensagem }: { mensagem: string }) {
-  return <p role="alert" className={styles.erro}>{mensagem}</p>;
+function Falha({ mensagem, dataCy }: { mensagem: string; dataCy?: string }) {
+  return <p role="alert" className={styles.erro} data-cy={dataCy}>{mensagem}</p>;
 }
 
 export function Fornecedores() {
@@ -83,21 +83,21 @@ export function NovoFornecedor() {
           descricao="Cadastre o fornecedor para vinculá-lo às próximas importações." />
         <fetcher.Form method="post" className={styles.formulario}>
           <div className={styles.campos}>
-            <label className={styles.campo}>Nome<input name="nome" maxLength={255} required /></label>
-            <label className={styles.campo}>CNPJ (opcional)<input name="cnpj" maxLength={32} /></label>
+            <label className={styles.campo}>Nome<input name="nome" maxLength={255} required data-cy="fornecedor-nome" /></label>
+            <label className={styles.campo}>CNPJ (opcional)<input name="cnpj" maxLength={32} data-cy="fornecedor-cnpj" /></label>
             <div className={styles.campo}>
               <label htmlFor="telefone-fornecedor">Telefone (opcional)</label>
-              <input id="telefone-fornecedor" name="telefone" type="tel" maxLength={40} aria-describedby="ajuda-telefone"
+              <input id="telefone-fornecedor" name="telefone" type="tel" maxLength={40} aria-describedby="ajuda-telefone" data-cy="fornecedor-telefone"
                 pattern={formatoTelefone} onBlur={({ currentTarget }) => {
                   currentTarget.value = formatarTelefone(currentTarget.value.trim());
                 }} />
               <small id="ajuda-telefone">Informe DDD e número, como (83) 99999-9999.</small>
             </div>
-            <label className={styles.campo}>E-mail (opcional)<input name="email" type="email" maxLength={254} /></label>
+            <label className={styles.campo}>E-mail (opcional)<input name="email" type="email" maxLength={254} data-cy="fornecedor-email" /></label>
           </div>
-          {fetcher.data?.erro && <Falha mensagem={fetcher.data.erro} />}
+          {fetcher.data?.erro && <Falha mensagem={fetcher.data.erro} dataCy="fornecedor-erro" />}
           <div className={`${styles.acoes} ${styles.rodape}`}>
-            <button type="submit" disabled={salvando} className={styles.enviar}><IconeInterface nome="confirmado" />
+            <button type="submit" disabled={salvando} className={styles.enviar} data-cy="fornecedor-cadastrar"><IconeInterface nome="confirmado" />
               {salvando ? 'Cadastrando…' : 'Cadastrar fornecedor'}
             </button>
           </div>
@@ -123,12 +123,12 @@ export function DetalheFornecedor() {
         <Falha mensagem={fornecedor.erro} />
       </> : <>
         <CabecalhoCadastro id="titulo-detalhe-fornecedor" titulo={fornecedor.nome} icone="pessoas" descricao="Dados do fornecedor" />
-        {params.get('criado') === '1' && <p className={styles.sucesso} role="status">Fornecedor cadastrado.</p>}
+        {params.get('criado') === '1' && <p className={styles.sucesso} role="status" data-cy="fornecedor-sucesso">Fornecedor cadastrado.</p>}
         <dl className={styles.dados}>
-          <div><dt>Código</dt><dd>{fornecedor.codigo}</dd></div>
-          <div><dt>CNPJ</dt><dd>{fornecedor.cnpj ?? 'Não informado'}</dd></div>
-          <div><dt>Telefone</dt><dd>{fornecedor.telefone ? formatarTelefone(fornecedor.telefone) : 'Não informado'}</dd></div>
-          <div><dt>E-mail</dt><dd>{fornecedor.email ?? 'Não informado'}</dd></div>
+          <div><dt>Código</dt><dd data-cy="fornecedor-codigo">{fornecedor.codigo}</dd></div>
+          <div><dt>CNPJ</dt><dd data-cy="fornecedor-detalhe-cnpj">{fornecedor.cnpj ?? 'Não informado'}</dd></div>
+          <div><dt>Telefone</dt><dd data-cy="fornecedor-detalhe-telefone">{fornecedor.telefone ? formatarTelefone(fornecedor.telefone) : 'Não informado'}</dd></div>
+          <div><dt>E-mail</dt><dd data-cy="fornecedor-detalhe-email">{fornecedor.email ?? 'Não informado'}</dd></div>
         </dl>
       </>}
     </section>

@@ -4,8 +4,8 @@ import { IconeInterface } from '../../shared/IconeInterface';
 import styles from './acesso.module.css';
 import loginStyles from './Login.module.css';
 
-function Erro({ mensagem }: { mensagem?: string }) {
-  return mensagem ? <p role="alert" className={styles.erro}>{mensagem}</p> : null;
+function Erro({ mensagem, dataCy }: { mensagem?: string; dataCy?: string }) {
+  return mensagem ? <p role="alert" className={styles.erro} data-cy={dataCy}>{mensagem}</p> : null;
 }
 
 function CartaoAcesso({ primeiroAcesso = false, children }: { primeiroAcesso?: boolean; children: ReactNode }) {
@@ -38,9 +38,9 @@ function CartaoAcesso({ primeiroAcesso = false, children }: { primeiroAcesso?: b
   </main>;
 }
 
-function CampoSenha({ nome, rotulo, autoComplete, minLength, rotuloVisivel = false }: {
+function CampoSenha({ nome, rotulo, autoComplete, minLength, rotuloVisivel = false, dataCy }: {
   nome: string; rotulo: string; autoComplete: 'current-password' | 'new-password';
-  minLength?: number; rotuloVisivel?: boolean;
+  minLength?: number; rotuloVisivel?: boolean; dataCy?: string;
 }) {
   const id = useId();
   const [visivel, definirVisivel] = useState(false);
@@ -49,7 +49,7 @@ function CampoSenha({ nome, rotulo, autoComplete, minLength, rotuloVisivel = fal
     <div className={`${loginStyles.campo} ${loginStyles.campoSenha}`}>
       <span className={loginStyles.iconeCampo}><IconeInterface nome="cadeado" /></span>
       <input id={id} name={nome} type={visivel ? 'text' : 'password'} placeholder={rotuloVisivel ? undefined : rotulo}
-        autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} minLength={minLength} required />
+        autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} minLength={minLength} required data-cy={dataCy} />
       <button type="button" aria-controls={id}
         aria-label={`${visivel ? 'Ocultar' : 'Mostrar'} ${nome === 'confirmacao' ? 'confirmação da nova senha' : rotulo.toLowerCase()}`}
         onClick={() => definirVisivel(atual => !atual)}>
@@ -65,17 +65,17 @@ export function Login() {
   const entrando = fetcher.state !== 'idle';
 
   return <CartaoAcesso>
-    <h1 id="titulo-acesso">Entrar</h1>
+    <h1 id="titulo-acesso" data-cy="login-titulo">Entrar</h1>
     {params.get('senha') === 'alterada' && <p className={loginStyles.aviso} role="status">Senha alterada. Entre com a nova senha.</p>}
     <fetcher.Form method="post" className={loginStyles.formulario}>
       <div className={loginStyles.campo}>
         <label className={loginStyles.rotuloAcessivel} htmlFor="login-email">E-mail</label>
         <span className={loginStyles.iconeCampo}><IconeInterface nome="email" /></span>
-        <input id="login-email" name="email" type="email" placeholder="E-mail" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required />
+        <input id="login-email" name="email" type="email" placeholder="E-mail" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required data-cy="login-email" />
       </div>
-      <CampoSenha nome="senha" rotulo="Senha" autoComplete="current-password" />
-      <Erro mensagem={fetcher.data?.erro} />
-      <button className={loginStyles.enviar} type="submit" disabled={entrando}>
+      <CampoSenha nome="senha" rotulo="Senha" autoComplete="current-password" dataCy="login-senha" />
+      <Erro mensagem={fetcher.data?.erro} dataCy="login-erro" />
+      <button className={loginStyles.enviar} type="submit" disabled={entrando} data-cy="login-entrar">
         <IconeInterface nome="entrar" />{entrando ? 'Entrando…' : 'Entrar'}
       </button>
     </fetcher.Form>
@@ -104,7 +104,7 @@ export function AlterarSenha() {
 export function Sair({ className = styles.saida, mostrarIcone = false }: { className?: string; mostrarIcone?: boolean }) {
   const fetcher = useFetcher<{ erro: string }>();
   return <fetcher.Form method="post" action="/sair" className={className}>
-    <button type="submit" disabled={fetcher.state !== 'idle'}>{mostrarIcone && <IconeInterface nome="sair" />}Sair</button>
+    <button type="submit" disabled={fetcher.state !== 'idle'} data-cy="botao-sair">{mostrarIcone && <IconeInterface nome="sair" />}Sair</button>
     <Erro mensagem={fetcher.data?.erro} />
   </fetcher.Form>;
 }

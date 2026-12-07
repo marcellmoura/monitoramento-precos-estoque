@@ -10,7 +10,7 @@ export function CabecalhoCadastro({ id, titulo, icone, descricao, acao }: {
     <div className={styles.identificacao}>
       <span className={styles.icone}><IconeInterface nome={icone} /></span>
       <div>
-        <h2 id={id}>{titulo}</h2>
+        <h2 id={id} data-cy={id}>{titulo}</h2>
         {descricao && <p>{descricao}</p>}
       </div>
     </div>

@@ -18,7 +18,7 @@ export function Inicio() {
 
     <div className={styles.resumo}>
       <section className={styles.boasVindas} aria-labelledby="titulo-boas-vindas">
-        <h2 id="titulo-boas-vindas">Olá, {usuario.nome}</h2>
+        <h2 id="titulo-boas-vindas" data-cy="boas-vindas">Olá, {usuario.nome}</h2>
         <p className={styles.perfil}><IconeInterface nome="escudo" />{perfil}</p>
         <p className={styles.orientacao}>Use os atalhos para consultar informações e acessar as ferramentas disponíveis para o seu perfil.</p>
         <span className={styles.marcaBoasVindas}><IconeInterface nome="caixa" /></span>

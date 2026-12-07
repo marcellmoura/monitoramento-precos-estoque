@@ -10,10 +10,10 @@ export function PaginaInterna({ titulo, usuario, children }: { titulo: string; u
     <MenuPrincipal itens={modulosVisiveis(usuario.perfil)} />
     <main id="conteudo-principal" tabIndex={-1} className={styles.conteudo}>
       <header className={styles.cabecalho}>
-        <h1>{titulo}</h1>
+        <h1 data-cy="titulo-pagina">{titulo}</h1>
         <div className={styles.conta}>
           <span className={styles.icone}><IconeInterface nome="pessoa" /></span>
-          <div><strong>{usuario.nome}</strong><small>{perfis[usuario.perfil]}</small></div>
+          <div><strong data-cy="usuario-nome">{usuario.nome}</strong><small>{perfis[usuario.perfil]}</small></div>
         </div>
       </header>
       {children}
