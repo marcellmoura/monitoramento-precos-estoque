@@ -1,6 +1,6 @@
 # Preparação da apresentação
 
-O roteiro demonstra duas cotações do mesmo fornecedor, da leitura do PDF até a comparação no histórico. O [README](../README.md#demonstrar-duas-cotações-do-mesmo-fornecedor) descreve o cenário completo. As [evidências de validação](validacao-entrega.md) reúnem os resultados técnicos e o que falta confirmar para a entrega.
+O roteiro demonstra duas cotações do mesmo fornecedor, da leitura do PDF até a comparação no histórico. O [roteiro](demonstracao.md) descreve o cenário completo. As [evidências de validação](validacao-entrega.md) reúnem os resultados técnicos e o que falta confirmar para a entrega.
 
 ## Revisão das telas
 
