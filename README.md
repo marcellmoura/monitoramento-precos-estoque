@@ -73,4 +73,4 @@ Cada tarefa teve uma issue, uma branch e um pull request. A CI executa os testes
 
 ## Autor
 
-Marcell Moura · [site](https://marcellmoura.github.io) · [LinkedIn](https://www.linkedin.com/in/marcell-moura-397ba8271/)
+Marcell Moura · [site](https://marcellmoura.github.io) · [LinkedIn](https://www.linkedin.com/in/marcellmoura/)
